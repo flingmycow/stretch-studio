@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stretch Studio - Pole, Hoop & Lift Recovery</title>
+<style>
+:root{--bg:#faf7fb;--card:#fff;--ink:#2b2135;--muted:#7a6b86;--accent:#9b4dca;--accent2:#e8559b;--soft:#f1e7f8;--line:#e7dcef;--good:#2e9d6a}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Google Sans",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#5b2a86,#9b4dca 55%,#e8559b);color:#fff;padding:22px 28px 0}
+header h1{margin:0;font-size:26px}
+header p{margin:4px 0 14px;opacity:.9;font-size:14px}
+nav{display:flex;gap:4px}
+nav button{background:transparent;border:0;color:#fff;opacity:.75;padding:10px 16px;font-size:15px;cursor:pointer;border-radius:10px 10px 0 0;font-family:inherit}
+nav button.active{background:var(--bg);color:var(--accent);opacity:1;font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(91,42,134,.05)}
+.card h3{margin:0 0 4px;font-size:18px}
+.meta{color:var(--muted);font-size:13px;margin-bottom:8px}
+.tag{display:inline-block;background:var(--soft);color:var(--accent);border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}
+.tag.hero{background:#fde7f1;color:#c2306f}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:24px;padding:9px 18px;font-size:14px;cursor:pointer;font-family:inherit}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn:hover{filter:brightness(1.08)}
+ol.steps{padding-left:20px;margin:10px 0;font-size:13.5px;color:#4a3d56}
+ol.steps li{margin:2px 0}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.excard{cursor:pointer;padding:10px 12px}
+.excard:hover{border-color:var(--accent)}
+.excard svg{width:100%;height:150px;background:var(--soft);border-radius:12px}
+.excard h4{margin:8px 0 2px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;cursor:pointer;font-size:13px;font-family:inherit}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.overlay{position:fixed;inset:0;background:rgba(30,15,45,.55);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:22px;max-width:980px;width:100%;max-height:95vh;overflow:auto;padding:24px;position:relative}
+.close{position:absolute;right:14px;top:10px;font-size:26px;background:none;border:0;cursor:pointer;color:var(--muted)}
+.player{display:grid;grid-template-columns:1.35fr 1fr;gap:24px;align-items:start}
+.player svg.big{width:100%;background:var(--soft);border-radius:18px}
+.side{display:inline-block;padding:4px 12px;border-radius:14px;font-weight:600;font-size:13px;background:#fde7f1;color:#c2306f}
+.timer{font-size:64px;font-weight:700;color:var(--accent);line-height:1;margin:6px 0}
+.phase{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:12px 0}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cues li{margin:4px 0;font-size:14.5px}
+.why{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:10px}
+.caution{background:#fff4e0;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:8px;color:#7a4b00}
+.next{color:var(--muted);font-size:13px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent);color:#fff}
+.section h2{color:var(--accent);margin-top:28px}
+.focuslegend{font-size:12px;color:var(--muted);margin-top:6px}
+.focuslegend span{display:inline-block;width:18px;height:6px;background:var(--accent2);opacity:.6;border-radius:4px;vertical-align:middle;margin-right:4px}
+@media(max-width:800px){.player{grid-template-columns:1fr}}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:.6}}
+.glow{animation:pulse 2s ease-in-out infinite}
+</style>
+</head>
+<body>
+<header>
+  <h1>🤸‍♀️ Stretch Studio</h1>
+  <p>Recovery + flexibility routines built for full-body lifting, pole and aerial hoop</p>
+  <nav>
+    <button data-tab="routines" class="active">🎯 Routines</button>
+    <button data-tab="exercises">📚 Stretch Library</button>
+    <button data-tab="plan">🗓️ Weekly Plan & Tips</button>
+  </nav>
+</header>
+<main>
+  <section id="tab-routines"></section>
+  <section id="tab-exercises" style="display:none"></section>
+  <section id="tab-plan" style="display:none" class="section"></section>
+</main>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"><button class="close" id="closeBtn">×</button><div id="modalBody"></div></div></div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Stick-figure engine: poses are keyframes of a few anchor points
+// (neck N, pelvis P, hands W1/W2, feet F1/F2). Elbows and knees are solved
+// with 2-bone inverse kinematics so limbs keep their length.
+// "1" limbs = near side (bold), "2" limbs = far side (faded).
+// ---------------------------------------------------------------------------
+const LEN={ua:27,fa:26,th:40,sh:38,neck:15,head:10,sw:13,hw:8};
+const V=(x,y)=>({x,y});
+const add=(a,b)=>V(a.x+b.x,a.y+b.y), sub=(a,b)=>V(a.x-b.x,a.y-b.y), mul=(a,k)=>V(a.x*k,a.y*k);
+const len=a=>Math.hypot(a.x,a.y)||1e-6, norm=a=>mul(a,1/len(a)), mid=(a,b)=>V((a.x+b.x)/2,(a.y+b.y)/2);
+function ik(root,end,L1,L2,s){
+  const d=sub(end,root), dist=len(d), u=norm(d);
+  if(dist>=L1+L2-0.5){return {j:add(root,mul(u,L1)),e:add(root,mul(u,L1+L2-0.5))};}
+  const dd=Math.max(dist,Math.abs(L1-L2)+1);
+  const a=(L1*L1-L2*L2+dd*dd)/(2*dd), h=Math.sqrt(Math.max(0,L1*L1-a*a));
+  const perp=V(-u.y,u.x);
+  return {j:add(add(root,mul(u,a)),mul(perp,h*s)),e:end};
+}
+function resolve(spec,view,ex){
+  const g=k=>spec[k]?V(spec[k][0],spec[k][1]):null;
+  const N=g('N'),P=g('P'),C=g('C')||mid(N,P);
+  const side=view==='side';
+  const t=norm(sub(N,P)), pr=V(-t.y,t.x);
+  const S1=side?N:sub(N,mul(pr,LEN.sw)), S2=side?N:add(N,mul(pr,LEN.sw));
+  const Q1=side?P:sub(P,mul(pr,LEN.hw)), Q2=side?P:add(P,mul(pr,LEN.hw));
+  const H=g('H')||add(N,mul(norm(sub(N,C)),LEN.neck));
+  const sg=(k,def)=>spec[k]!==undefined?spec[k]:(ex[k]!==undefined?ex[k]:def);
+  const eb1=sg('eb1',side?1:1), eb2=sg('eb2',side?1:-1), kb1=sg('kb1',side?-1:1), kb2=sg('kb2',side?-1:-1);
+  const arm=(S,Wk,Ek,s)=>{const W=g(Wk),E=g(Ek); if(E) return {j:E,e:W}; return ik(S,W,LEN.ua,LEN.fa,s);};
+  const leg=(Q,Fk,Kk,s)=>{const F=g(Fk),K=g(Kk); if(K) return {j:K,e:F}; return ik(Q,F,LEN.th,LEN.sh,s);};
+  const a1=arm(S1,'W1','E1',eb1),a2=arm(S2,'W2','E2',eb2),l1=leg(Q1,'F1','K1',kb1),l2=leg(Q2,'F2','K2',kb2);
+  return {N,P,C,H,S1,S2,Q1,Q2,E1:a1.j,W1:a1.e,E2:a2.j,W2:a2.e,K1:l1.j,F1:l1.e,K2:l2.j,F2:l2.e};
+}
+function lerpPose(a,b,t){const o={};for(const k in a)o[k]=V(a[k].x+(b[k].x-a[k].x)*t,a[k].y+(b[k].y-a[k].y)*t);return o;}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+
+const SEGS={torso:['P','N'],upper1:['S1','E1'],fore1:['E1','W1'],upper2:['S2','E2'],fore2:['E2','W2'],thigh1:['Q1','K1'],shin1:['K1','F1'],thigh2:['Q2','K2'],shin2:['K2','F2'],neck:['N','H']};
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+
+class Figure{
+  constructor(svg,ex,opts={}){
+    this.svg=svg;this.ex=ex;this.mirror=!!opts.mirror;this.staticFrame=opts.staticFrame;
+    svg.setAttribute('viewBox','0 -22 300 222');svg.innerHTML='';
+    const view=ex.view||'side';
+    this.frames=ex.frames.map(f=>resolve(Object.assign({},ex.base||{},f),view,ex));
+    const root=el('g',{},svg); this.root=root;
+    if(view!=='top') el('line',{x1:0,y1:181,x2:300,y2:181,stroke:'#d9c8e6','stroke-width':3},root);
+    (ex.props||[]).forEach(p=>{
+      if(p.type==='wall') el('rect',{x:p.x-6,y:-22,width:10,height:203,fill:'#e3d6ec'},root);
+      if(p.type==='pole') {el('rect',{x:p.x-3,y:-22,width:6,height:203,fill:'url(#chrome)'},root);}
+      if(p.type==='box') el('rect',{x:p.x,y:p.y,width:p.w,height:181-p.y,rx:4,fill:'#e3d6ec'},root);
+      if(p.type==='mat') el('rect',{x:40,y:15,width:220,height:175,rx:10,fill:'#efe3f7'},root);
+    });
+    const defs=el('defs',{},svg);
+    const lg=el('linearGradient',{id:'chrome',x1:0,x2:1},defs);
+    el('stop',{offset:'0','stop-color':'#b9b4c2'},lg);el('stop',{offset:'.5','stop-color':'#fff'},lg);el('stop',{offset:'1','stop-color':'#9d97a8'},lg);
+    this.g=el('g',{},root);
+    const focus=ex.focus||[];
+    this.glow={};focus.forEach(s=>{this.glow[s]=el('line',{stroke:'#e8559b','stroke-width':15,'stroke-linecap':'round',class:'glow'},this.g);});
+    if(focus.includes('torso')){this.glowSpine=el('path',{stroke:'#e8559b','stroke-width':15,fill:'none','stroke-linecap':'round',class:'glow'},this.g);this.glow.torso.remove();delete this.glow.torso;}
+    const far='#c9a9df',near='#5b2a86';
+    this.lines={};
+    ['upper2','fore2','thigh2','shin2'].forEach(s=>this.lines[s]=el('line',{stroke:view==='side'?far:near,'stroke-width':7,'stroke-linecap':'round'},this.g));
+    this.spine=el('path',{stroke:near,'stroke-width':8,fill:'none','stroke-linecap':'round'},this.g);
+    this.lines.neck=el('line',{stroke:near,'stroke-width':6,'stroke-linecap':'round'},this.g);
+    this.head=el('circle',{r:LEN.head,fill:'#fff',stroke:near,'stroke-width':4},this.g);
+    ['thigh1','shin1','upper1','fore1'].forEach(s=>this.lines[s]=el('line',{stroke:near,'stroke-width':7.5,'stroke-linecap':'round'},this.g));
+    this.joints=['E1','W1','K1','F1','E2','W2','K2','F2'].map(k=>({k,c:el('circle',{r:k.endsWith('2')&&view==='side'?2.6:3,fill:'#fff'},this.g)}));
+    this.setMirror(this.mirror);this.t0=performance.now();this.draw(this.frames[this.staticFrame||0]);
+  }
+  setMirror(m){this.mirror=m;this.root.setAttribute('transform',m?'translate(300,0) scale(-1,1)':'');}
+  pose(now){
+    if(this.staticFrame!==undefined) return this.frames[this.staticFrame];
+    const n=this.frames.length, move=1.6, hold=(this.ex.hold||1.3), per=move+hold;
+    const t=(Math.max(0,now-this.t0)/1000)%(per*n), i=Math.min(n-1,Math.floor(t/per)), local=t-i*per;
+    const a=this.frames[i], b=this.frames[(i+1)%n];
+    return local<hold?a:lerpPose(a,b,ease((local-hold)/move));
+  }
+  draw(p){
+    const L=(e,s)=>{const[a,b]=SEGS[s];e.setAttribute('x1',p[a].x);e.setAttribute('y1',p[a].y);e.setAttribute('x2',p[b].x);e.setAttribute('y2',p[b].y);};
+    for(const s in this.lines)L(this.lines[s],s);
+    for(const s in this.glow)L(this.glow[s],s);
+    const d=`M${p.P.x},${p.P.y} Q${2*p.C.x-(p.P.x+p.N.x)/2},${2*p.C.y-(p.P.y+p.N.y)/2} ${p.N.x},${p.N.y}`;
+    this.spine.setAttribute('d',d); if(this.glowSpine)this.glowSpine.setAttribute('d',d);
+    this.head.setAttribute('cx',p.H.x);this.head.setAttribute('cy',p.H.y);
+    this.joints.forEach(j=>{j.c.setAttribute('cx',p[j.k].x);j.c.setAttribute('cy',p[j.k].y);});
+  }
+  tick(now){this.draw(this.pose(now));}
+}
+let FIGS=[];
+function loop(now){FIGS=FIGS.filter(f=>f.svg.isConnected);FIGS.forEach(f=>{try{f.tick(now);}catch(e){console.error(e);}});requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+const STATIC=new URLSearchParams(location.search).get('frame');
+function makeFig(svg,ex,opts={}){if(STATIC!==null)opts.staticFrame=Math.min(+STATIC,ex.frames.length-1);const f=new Figure(svg,ex,opts);FIGS.push(f);return f;}
+
+// ---------------------------------------------------------------------------
+// Stretch library (all standard, widely-recommended stretches)
+// ---------------------------------------------------------------------------
+const STAND_FRONT={P:[150,100],N:[150,50],F1:[138,178],F2:[162,178],W1:[134,102],W2:[166,102]};
+const QUAD={P:[110,138],N:[158,125],W1:[160,178],W2:[166,178],F1:[72,178],F2:[78,178]};
+const EX={
+catcow:{name:'Cat-Cow',areas:['Spine'],sided:false,base:QUAD,focus:['torso'],
+  frames:[{C:[134,123],H:[166,142]},{C:[134,139],H:[170,110]}],
+  cues:['On hands and knees, wrists under shoulders, knees under hips','Exhale: round your spine up, tuck chin and tailbone (Cat)','Inhale: drop the belly, lift chest and gaze (Cow)','Move slowly, one vertebra at a time'],
+  why:'A gentle spinal mobiliser used in physio and yoga to warm the back before deeper stretching. Great after inversions and spins on the pole.'},
+thread:{name:'Thread the Needle',areas:['Spine','Shoulders'],sided:true,base:QUAD,focus:['torso','upper1'],
+  frames:[{W1:[166,72]},{N:[150,152],W1:[100,172],W2:[162,178],H:[160,164]}],
+  cues:['Start on all fours','Reach one arm up to the ceiling, opening the chest','Then slide it under your body, resting shoulder and ear on the mat','Breathe into the upper back between the shoulder blades'],
+  why:'Thoracic rotation plus rear-shoulder release. Pole spins and hoop work load one side heavily, so this helps balance it out.'},
+wrist:{name:'Kneeling Wrist Stretch',areas:['Wrists'],sided:false,base:QUAD,focus:['fore1','fore2'],
+  frames:[{},{P:[88,148],N:[134,137],K1:[112,178],K2:[118,178]}],
+  cues:['On all fours, turn your fingers to point back toward your knees (palms down)','Gently shift your hips back until you feel the inner forearms stretch','After half the time, flip to the backs of the hands on the floor','Keep it mild: wrists are small joints'],
+  why:'Grip, hand-balances and pole holds hammer the forearm flexors. Wrist flexor/extensor stretches are standard prehab for climbers, gymnasts and aerialists.',
+  caution:'Skip or stay very light if you have wrist pain or carpal tunnel symptoms.'},
+puppy:{name:'Puppy Pose (Shoulder Opener)',areas:['Shoulders','Spine'],sided:false,base:QUAD,focus:['upper1','upper2','torso'],
+  frames:[{},{N:[160,170],C:[135,158],W1:[212,176],W2:[216,176],H:[170,167]}],
+  cues:['From all fours, walk the hands forward','Keep hips stacked over knees','Melt the chest toward the floor, arms long','Rest forehead down, breathe into the armpits'],
+  why:'Opens overhead shoulder flexion and lats - exactly the range needed for inverts, shoulder mounts and hanging from the hoop.'},
+chest:{name:'Clasped-Hands Chest Opener',areas:['Chest','Shoulders'],sided:false,view:'side',
+  base:{P:[150,100],N:[150,50],F1:[150,178],F2:[154,178]},focus:['upper1','torso'],
+  frames:[{W1:[140,100],W2:[143,100]},{N:[155,52],C:[156,76],W1:[110,86],W2:[112,86]}],
+  cues:['Stand tall, clasp hands behind your back','Squeeze shoulder blades together and down','Lift the knuckles away from you, open the chest','Keep ribs soft, do not crank the lower back'],
+  why:'Counteracts the rounded "hollow" and pulling positions from lifting rows and pole climbs. Opens the pecs and front shoulders.'},
+lowlunge:{name:'Low Lunge with Overhead Reach',areas:['Hips','Quads'],sided:true,
+  base:{F1:[180,178],F2:[90,178]},focus:['thigh2'],
+  frames:[{P:[140,142],K2:[128,178],N:[140,92],W1:[168,140],W2:[172,140]},{P:[155,150],K2:[128,178],N:[150,100],W1:[146,48],W2:[150,48]}],
+  cues:['Kneel with one foot forward, back knee on a cushion','Tuck your tailbone, then shift hips forward','Reach both arms overhead and lift through the chest','Feel it at the front of the back hip'],
+  why:'The classic hip flexor stretch recommended by physios. Hip flexors get tight from squats, lunges and sitting, and open hip flexors help your split lines on the pole.'},
+halfsplit:{name:'Half Splits (Runner\'s Stretch)',areas:['Hamstrings'],sided:true,
+  base:{F2:[90,178]},focus:['thigh1','shin1'],
+  frames:[{P:[130,140],K2:[130,178],N:[132,90],F1:[205,172],W1:[150,142],W2:[154,142]},{P:[118,140],K2:[128,178],N:[160,118],C:[140,122],F1:[200,174],W1:[168,170],W2:[172,170]}],
+  cues:['From low lunge, shift hips back over the back knee','Straighten the front leg, toes up','Hinge forward from the hips with a long, flat back','Use blocks or books under your hands if needed'],
+  why:'Targets hamstrings, which get tight from deadlifts and are key for pike, front splits and many pole tricks.'},
+pigeon:{name:'Pigeon Pose',areas:['Hips','Glutes'],sided:true,
+  base:{P:[130,160],K1:[175,174],F1:[135,176],F2:[52,176]},focus:['thigh1'],
+  frames:[{N:[145,112],W1:[160,166],W2:[164,166]},{N:[178,160],C:[155,150],W1:[228,176],W2:[232,176]}],
+  cues:['Bring one knee forward behind the wrist, shin angled across the mat','Extend the other leg straight back','Keep hips square, use a cushion under the front hip if it lifts','Fold forward only as far as is comfortable'],
+  why:'A deep glute and hip external rotation stretch. Helps hip mobility for pole sits, hip holds and squats.',
+  caution:'If you feel knee pain, swap for Figure-4 (on your back) which stretches the same area.'},
+frog:{name:'Frog Stretch (Rocks)',areas:['Adductors','Hips'],sided:false,
+  base:{K1:[110,178],K2:[116,178],F1:[72,178],F2:[78,178],W1:[195,178],W2:[200,178]},focus:['thigh1','thigh2'],
+  frames:[{P:[110,138],N:[162,151],E1:[165,178],E2:[170,178]},{P:[90,150],N:[142,160],E1:[165,178],E2:[170,178],K1:[110,178],K2:[116,178]}],
+  cues:['On forearms, take knees wide, ankles in line with knees','Feet flexed, inner edges on the floor','Slowly rock hips back, then forward','Pad the knees with a folded towel'],
+  why:'The go-to inner-thigh stretch in pole and dance flexibility classes for straddle and middle splits.'},
+pike:{name:'Seated Forward Fold (Pike)',areas:['Hamstrings','Spine'],sided:false,
+  base:{P:[110,170],F1:[190,170],F2:[194,168]},focus:['thigh1','torso'],
+  frames:[{N:[112,120],W1:[150,165],W2:[154,165]},{N:[160,150],C:[140,140],W1:[196,166],W2:[198,166]}],
+  cues:['Sit tall with legs straight together, toes up','Hinge from the hips first, reach chest toward toes','Soften knees slightly if your back rounds a lot','Breathe out and let the head relax at the end'],
+  why:'Classic hamstring and back stretch, and the foundation of the pike shape you need for inverts and hoop shapes.'},
+straddle:{name:'Seated Straddle',areas:['Adductors','Hamstrings'],sided:false,view:'front',
+  base:{P:[150,168],F1:[74,172],F2:[226,172],kb1:1,kb2:-1},focus:['thigh1','thigh2'],hold:1.6,
+  frames:[{N:[150,118],W1:[125,176],W2:[175,176]},{N:[150,146],H:[150,134],C:[150,157],W1:[104,178],W2:[196,178],eb1:1,eb2:-1}],
+  cues:['Sit with legs wide, kneecaps pointing up','Sit tall first (sit on a cushion if your back rounds)','Walk your hands forward, hinging from the hips','Optional: spend 15s leaning over each leg too'],
+  why:'Builds straddle and middle split range, used everywhere in pole (straddle inverts, Ayesha prep) and hoop.'},
+cobra:{name:'Sphinx to Cobra',areas:['Spine'],sided:false,
+  base:{P:[110,172],F1:[32,176],F2:[30,172]},focus:['torso'],
+  frames:[{N:[160,152],C:[135,170],E1:[160,178],E2:[164,178],W1:[190,178],W2:[194,178]},{N:[160,124],C:[138,165],W1:[162,178],W2:[166,178]}],
+  cues:['Lie face down, elbows under shoulders (Sphinx)','Press the floor away and lift the chest','Progress to straight arms (Cobra) only if comfortable','Keep glutes relaxed and shoulders away from ears'],
+  why:'Gentle back extension after forward folds. Builds the back-bend range used in pole tricks and hoop poses.',
+  caution:'Stay in Sphinx if you feel lower-back pinching.'},
+twist:{name:'Supine Spinal Twist',areas:['Spine','Glutes'],sided:true,view:'top',props:[{type:'mat'}],
+  base:{P:[150,97],N:[150,47],W1:[96,50],W2:[204,50],F1:[144,174]},focus:['torso','thigh2'],
+  frames:[{H:[150,30],F2:[156,174]},{H:[156,31],K2:[118,112],F2:[128,146]}],
+  cues:['Lie on your back, arms out in a T','Bend one knee and let it fall across your body','Look the opposite way if your neck likes it','Keep both shoulders heavy on the floor'],
+  why:'A relaxing rotation for the lower back and outer hip. Good for winding down after training.'},
+child:{name:'Child\'s Pose',areas:['Spine','Hips'],sided:false,
+  base:{P:[100,162],K1:[138,178],K2:[142,178],F1:[98,178],F2:[102,178],W1:[205,176],W2:[209,176]},focus:['torso'],
+  frames:[{N:[150,162],C:[125,150],H:[164,170]},{N:[151,160],C:[125,143],H:[165,168]}],
+  cues:['Kneel, big toes together, sit hips toward heels','Fold forward, arms long or by your sides','Breathe slowly into your back ribs','Knees wide if your hips prefer it'],
+  why:'Restful down-regulating pose to finish a session and calm the nervous system.'},
+prayer:{name:'Prayer & Reverse Prayer Wrists',areas:['Wrists'],sided:false,view:'front',base:STAND_FRONT,focus:['fore1','fore2'],
+  frames:[{W1:[148,74],W2:[152,74]},{W1:[148,96],W2:[152,96]}],
+  cues:['Press palms together in front of the chest','Slowly lower the hands toward the waist, keeping palms together','Then turn the backs of the hands together, fingers down','Shoulders relaxed'],
+  why:'Standing wrist stretch you can do anywhere - between pole runs or before class.'},
+crossbody:{name:'Cross-Body Shoulder Stretch',areas:['Shoulders'],sided:true,view:'front',base:STAND_FRONT,focus:['upper2'],
+  frames:[{W2:[122,64],W1:[140,72],eb2:-1},{W2:[106,60],W1:[136,66],eb2:-1}],
+  cues:['Bring one arm across your chest','Use the other hand to draw it in above the elbow','Keep the shoulder down, away from the ear','Turn your head away slightly for more stretch'],
+  why:'Standard rear-shoulder stretch. Spins and hoop wraps load the back of the shoulder.'},
+sidebend:{name:'Standing Side Bend (Lat Stretch)',areas:['Shoulders','Spine'],sided:true,view:'front',
+  base:{F1:[130,178],F2:[170,178]},focus:['upper2','torso'],
+  frames:[{P:[150,100],N:[150,50],W2:[168,0],W1:[136,100]},{P:[154,100],N:[130,56],C:[145,78],W2:[92,18],W1:[120,106]}],
+  cues:['Stand with feet hip-width, one arm overhead','Lengthen up first, then reach up and over','Keep hips stacked, do not lean forward','Breathe into the side ribs'],
+  why:'Stretches lats and side body, which work hard in every pole climb and hoop pull-up.'},
+polelat:{name:'Pole / Doorframe Lat Stretch',areas:['Shoulders','Spine'],sided:false,props:[{type:'pole',x:212}],
+  base:{F1:[132,178],F2:[136,178]},focus:['upper1','torso'],
+  frames:[{P:[132,100],N:[150,52],W1:[207,92],W2:[209,94]},{P:[112,103],N:[162,110],C:[137,112],W1:[208,114],W2:[210,116]}],
+  cues:['Hold a pole, doorframe or bench at hip height','Walk feet back and push hips back','Let the chest sink between the arms','Hold one hand and turn the hips away to target one side'],
+  why:'Lats and shoulder flexion range - directly transfers to inverts, shoulder mounts and aerial hangs.'},
+thoracic:{name:'Kneeling Thoracic Opener (Bench)',areas:['Spine','Shoulders'],sided:false,props:[{type:'box',x:172,y:140,w:52}],
+  base:{K1:[110,178],K2:[114,178],F1:[72,178],F2:[76,178]},focus:['torso','upper1'],
+  frames:[{P:[110,138],N:[160,128],E1:[176,137],E2:[180,137],W1:[166,112],W2:[168,112]},{P:[100,140],N:[150,148],C:[125,152],E1:[178,139],E2:[182,139],W1:[158,138],W2:[160,138]}],
+  cues:['Kneel facing a bench, sofa or chair','Elbows on the edge, hands behind your head','Sit hips back and let the chest drop below the bench','Feel the upper back and armpits open'],
+  why:'Classic strength-coach drill for upper-back extension and overhead shoulder range.'},
+couch:{name:'Couch Stretch',areas:['Quads','Hips'],sided:true,props:[{type:'wall',x:58}],
+  base:{K2:[72,178],F2:[62,138],F1:[162,178]},focus:['thigh2'],
+  frames:[{P:[98,145],N:[140,116],W1:[152,140],W2:[156,140]},{P:[100,145],N:[102,95],W1:[135,138],W2:[138,138]}],
+  cues:['Back knee near a wall or sofa, shin up the wall','Front foot forward in a lunge','Start leaning forward, then slowly lift your torso','Squeeze the glute of the back leg'],
+  why:'A popular strength-coach stretch for quads and hip flexors after squats and lunges.',
+  caution:'Intense - pad the knee and start further from the wall.'},
+fig4:{name:'Figure-4 (Supine Glute)',areas:['Glutes','Hips'],sided:true,
+  base:{N:[80,172],P:[130,172]},focus:['thigh1'],
+  frames:[{F2:[180,178],K1:[160,148],F1:[154,140],W1:[118,178],W2:[122,178]},{K2:[140,135],F2:[178,135],K1:[165,150],F1:[144,130],W1:[138,140],W2:[140,138]}],
+  cues:['Lie on your back, knees bent','Cross one ankle over the opposite knee','Lift the bottom foot and hug behind that thigh','Let the top knee open away from you'],
+  why:'Knee-friendly alternative to pigeon. Targets glutes and deep hip rotators - great after Lift sessions.'},
+calf:{name:'Wall Calf Stretch',areas:['Calves'],sided:true,props:[{type:'wall',x:220}],
+  base:{F2:[110,178],F1:[185,178]},focus:['shin2'],
+  frames:[{P:[150,110],N:[185,72],W1:[214,80],W2:[214,82]},{P:[157,118],N:[194,82],W1:[214,84],W2:[214,86]}],
+  cues:['Hands on a wall, one foot back','Back heel down, back leg straight','Bend the front knee and lean in','Bend the back knee slightly to target the lower calf'],
+  why:'Calves tighten from jumps, pole walks in heels and squats. Healthy ankle range also improves squat depth.'},
+butterfly:{name:'Butterfly',areas:['Adductors','Hips'],sided:false,view:'front',
+  base:{P:[150,165],F1:[146,176],F2:[154,176]},focus:['thigh1','thigh2'],
+  frames:[{N:[150,115],K1:[110,148],K2:[190,148],W1:[146,172],W2:[154,172]},{N:[150,140],K1:[106,164],K2:[194,164],W1:[146,174],W2:[154,174]}],
+  cues:['Sit tall, soles of the feet together, knees out','Hold your ankles or feet','Let knees relax down (no bouncing)','Hinge forward with a long spine for more'],
+  why:'A staple inner-thigh and hip stretch for straddle and middle split goals.'},
+downdog:{name:'Downward Dog (Pedal)',areas:['Hamstrings','Calves','Shoulders'],sided:false,
+  base:{P:[140,110],N:[178,142],W1:[210,178],W2:[214,178],F2:[104,176]},focus:['thigh1','shin2','upper1'],
+  frames:[{F1:[100,176]},{F1:[110,168]},{F1:[100,176],F2:[112,168]}],
+  cues:['Hands shoulder-width, push hips up and back','Press the chest toward the thighs','Pedal: bend one knee, then the other','Knees can stay bent - long spine first'],
+  why:'Stretches calves, hamstrings and shoulders together - an efficient all-in-one.'},
+lizard:{name:'Lizard Lunge',areas:['Hips','Adductors'],sided:true,
+  base:{F1:[178,178],F2:[52,178]},focus:['thigh1','thigh2'],
+  frames:[{P:[122,152],K2:[90,178],N:[165,140],W1:[170,178],W2:[174,178]},{P:[116,158],K2:[88,178],N:[162,152],E1:[165,178],E2:[169,178],W1:[195,178],W2:[199,178]}],
+  cues:['From a lunge, place both hands inside the front foot','Back knee down on a cushion','Sink hips low and forward','Lower to forearms only if comfortable'],
+  why:'Opens hip flexors and inner hip at once. Great prep for front splits.'},
+camel:{name:'Camel (Back-bend Prep)',areas:['Spine','Quads','Chest'],sided:false,
+  base:{K1:[130,178],K2:[134,178],F1:[92,178],F2:[96,178]},focus:['torso','thigh1'],
+  frames:[{P:[130,138],N:[130,88],W1:[120,132],W2:[122,132]},{P:[138,138],N:[110,98],C:[134,106],H:[98,104],W1:[98,150],W2:[101,150]}],
+  cues:['Kneel tall, toes tucked, hands on your lower back','Push hips forward and lift the chest up first','Only reach for heels if you stay lifted','Come up slowly, leading with the chest'],
+  why:'Opens hip flexors, quads and chest together - prep for pole back-bends.',
+  caution:'Keep it small if you have lower-back issues. Stop if dizzy.'},
+legswall:{name:'Legs Up the Wall',areas:['Hamstrings','Recovery'],sided:false,props:[{type:'wall',x:164}],
+  base:{P:[152,172],N:[102,174],F1:[154,96],F2:[157,98]},focus:['thigh1'],hold:2,
+  frames:[{W1:[140,178],W2:[144,178],C:[127,174]},{W1:[140,178],W2:[144,178],C:[127,168]}],
+  cues:['Lie with your hips close to a wall, legs up it','Arms relaxed, palms up','Slow breathing: 4 seconds in, 6 seconds out','Stay 1-5 minutes'],
+  why:'A gentle restorative position that calms the nervous system. Many athletes use it before bed.'},
+neck:{name:'Neck Side Stretch',areas:['Neck'],sided:true,view:'front',base:STAND_FRONT,focus:['neck'],
+  frames:[{H:[150,35]},{H:[160,38],W2:[166,30]}],
+  cues:['Sit or stand tall, shoulders down','Tilt ear toward shoulder','Optional: rest your hand lightly on your head (no pulling)','Breathe and relax the opposite shoulder down'],
+  why:'Upper traps get tight from pulling and gripping, and from desk work.'},
+};
+
+// ---------------------------------------------------------------------------
+// Routines (seconds = per side for sided stretches)
+// ---------------------------------------------------------------------------
+const ROUTINES=[
+ {id:'ultimate',name:'🌟 The Ultimate 15: Full Reset',tag:'hero',when:'2-4x a week, ideally the evening after training or on rest days',
+  desc:'Hits everything a lifter + pole/hoop girl needs: spine, wrists, shoulders and lats, hip flexors, hamstrings, glutes, inner thighs, then a calm finish.',
+  items:[['catcow',45],['thread',30],['wrist',45],['puppy',60],['chest',40],['lowlunge',40],['halfsplit',40],['pigeon',50],['frog',50],['pike',50],['straddle',60],['cobra',45],['twist',30],['child',45]]},
+ {id:'express',name:'⚡ 5-Min Express All-Rounder',when:'Busy days, morning, or straight after class',
+  desc:'The minimum dose that still touches spine, shoulders, hips and hamstrings.',
+  items:[['catcow',30],['downdog',40],['lowlunge',30],['halfsplit',30],['puppy',40],['twist',20]]},
+ {id:'aerial',name:'🎪 Aerial Shoulders & Wrists',when:'After pole / hoop, or as a warm-down before bed',
+  desc:'Wrists, forearms, lats, rear shoulders and upper back - the areas pole and hoop hammer most.',
+  items:[['wrist',45],['prayer',40],['crossbody',30],['sidebend',30],['polelat',45],['puppy',60],['chest',40],['thread',30]]},
+ {id:'legs',name:'🏋️‍♀️ Post-Lift Legs & Glutes',when:'After your Lift Studio sessions (squats, lunges, deadlifts)',
+  desc:'Quads, hip flexors, glutes, hamstrings and calves - the muscles that feel it the next day.',
+  items:[['couch',45],['fig4',45],['halfsplit',40],['calf',30],['butterfly',45],['child',30]]},
+ {id:'splits',name:'🦋 Splits & Straddle Builder',when:'2-3x a week when you are warm (after class or a hot shower)',
+  desc:'Dedicated flexibility session for front splits, straddle and pike - the shapes you use in pole and hoop.',
+  items:[['downdog',45],['lowlunge',40],['lizard',40],['halfsplit',45],['pigeon',40],['frog',45],['butterfly',45],['straddle',60],['pike',45]]},
+ {id:'spine',name:'🌙 Back-bend & Spine Flow',when:'Before back-bend training, or when your back feels stiff',
+  desc:'Builds thoracic extension and safe back-bend range.',
+  items:[['catcow',40],['thoracic',45],['cobra',45],['camel',40],['puppy',45],['twist',30],['child',30]]},
+ {id:'bedtime',name:'😴 Bedtime Wind-Down',when:'Last thing at night for recovery and sleep',
+  desc:'Low-effort, floor-based and calming. Perfect on sore days.',
+  items:[['child',45],['fig4',40],['twist',30],['butterfly',45],['legswall',90]]},
+];
+const READY=5, SWITCH=4;
+function routineSeconds(r){return r.items.reduce((s,[id,sec])=>s+READY+(EX[id].sided?sec*2+SWITCH:sec),0);}
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+
+// ---------------------------------------------------------------------------
+// UI
+// ---------------------------------------------------------------------------
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function showTab(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  ['routines','exercises','plan'].forEach(x=>document.getElementById('tab-'+x).style.display=x===t?'':'none');location.hash=t;}
+
+function renderRoutines(){
+  const host=document.getElementById('tab-routines');
+  host.innerHTML='<div class="grid"></div>';
+  const grid=host.firstChild;
+  ROUTINES.forEach(r=>{
+    const c=document.createElement('div');c.className='card';
+    const areas=[...new Set(r.items.flatMap(([id])=>EX[id].areas))];
+    c.innerHTML=`<h3>${r.name}</h3><div class="meta">⏱️ ${Math.round(routineSeconds(r)/60)} min · ${r.items.length} stretches · ${r.when}</div>
+      <p style="font-size:14px;margin:6px 0">${r.desc}</p>${areas.map(a=>`<span class="tag ${r.tag||''}">${a}</span>`).join('')}
+      <ol class="steps">${r.items.map(([id,s])=>`<li>${EX[id].name} - ${s}s${EX[id].sided?' each side':''}</li>`).join('')}</ol>
+      <button class="btn">▶ Start routine</button>`;
+    c.querySelector('.btn').onclick=()=>startPlayer(r);
+    grid.appendChild(c);
+  });
+}
+let filter='All';
+function renderExercises(){
+  const host=document.getElementById('tab-exercises');
+  const areas=['All',...new Set(Object.values(EX).flatMap(e=>e.areas))];
+  host.innerHTML=`<div class="chips">${areas.map(a=>`<button class="chip ${a===filter?'active':''}">${a}</button>`).join('')}</div><div class="mini"></div>
+   <div class="focuslegend"><span></span>Pink glow = where you should feel the stretch. Bold limbs = near side, faded = far side.</div>`;
+  host.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{filter=ch.textContent;renderExercises();});
+  const grid=host.querySelector('.mini');
+  Object.entries(EX).filter(([,e])=>filter==='All'||e.areas.includes(filter)).forEach(([id,e])=>{
+    const c=document.createElement('div');c.className='card excard';
+    c.innerHTML=`<svg></svg><h4>${e.name}</h4><div>${e.areas.map(a=>`<span class="tag">${a}</span>`).join('')}${e.sided?'<span class="tag hero">each side</span>':''}</div>`;
+    grid.appendChild(c);makeFig(c.querySelector('svg'),e);
+    c.onclick=()=>openExercise(id);
+  });
+}
+const overlay=document.getElementById('overlay'),body=document.getElementById('modalBody');
+document.getElementById('closeBtn').onclick=closeModal;
+overlay.onclick=e=>{if(e.target===overlay)closeModal();};
+function closeModal(){overlay.classList.remove('show');body.innerHTML='';stopPlayer();}
+function exDetailHTML(e){return `<ul class="cues">${e.cues.map(c=>`<li>${c}</li>`).join('')}</ul>
+  <div class="why">💡 <b>Why it helps you:</b> ${e.why}</div>${e.caution?`<div class="caution">⚠️ ${e.caution}</div>`:''}`;}
+function openExercise(id){
+  const e=EX[id];
+  body.innerHTML=`<div class="player"><div><svg class="big"></svg><div class="focuslegend"><span></span>Feel it here</div></div>
+   <div><h2 style="margin-top:0">${e.name}</h2>${e.areas.map(a=>`<span class="tag">${a}</span>`).join('')}${exDetailHTML(e)}
+   ${e.sided?'<div class="controls"><button class="btn ghost" id="flip">↔ Show other side</button></div>':''}</div></div>`;
+  overlay.classList.add('show');
+  const f=makeFig(body.querySelector('svg'),e);
+  const fl=body.querySelector('#flip');if(fl)fl.onclick=()=>f.setMirror(!f.mirror);
+}
+
+// ---- Routine player ----
+let P=null;
+function buildSteps(r){const steps=[];r.items.forEach(([id,sec],i)=>{const e=EX[id];
+  steps.push({type:'ready',id,dur:READY,idx:i});
+  if(e.sided){steps.push({type:'work',id,dur:sec,side:'Right side',mirror:false,idx:i});steps.push({type:'switch',id,dur:SWITCH,idx:i,mirror:true});steps.push({type:'work',id,dur:sec,side:'Left side',mirror:true,idx:i});}
+  else steps.push({type:'work',id,dur:sec,idx:i});});return steps;}
+function startPlayer(r){
+  P={r,steps:buildSteps(r),i:0,left:READY,running:true,total:routineSeconds(r),voice:true,last:performance.now(),elapsed:0};
+  body.innerHTML=`<div class="player"><div><svg class="big"></svg><div class="bar"><div id="pbar"></div></div>
+     <div class="meta" id="pmeta"></div></div>
+   <div><div class="phase" id="phase"></div><h2 style="margin:4px 0" id="pname"></h2><div id="pside"></div>
+     <div class="timer" id="ptimer"></div><div id="pdetail"></div><div class="next" id="pnext"></div>
+     <div class="controls"><button class="btn ghost" id="prev">⏮</button><button class="btn" id="pp">⏸ Pause</button><button class="btn ghost" id="nxt">⏭</button>
+     <button class="btn ghost" id="voice">🔊 Voice on</button></div></div></div>`;
+  overlay.classList.add('show');
+  body.querySelector('#pp').onclick=()=>{P.running=!P.running;body.querySelector('#pp').textContent=P.running?'⏸ Pause':'▶ Resume';};
+  body.querySelector('#nxt').onclick=()=>goStep(P.i+1);
+  body.querySelector('#prev').onclick=()=>{let j=P.i-1;while(j>0&&P.steps[j].type!=='ready')j--;goStep(Math.max(0,j));};
+  body.querySelector('#voice').onclick=()=>{P.voice=!P.voice;body.querySelector('#voice').textContent=P.voice?'🔊 Voice on':'🔇 Voice off';};
+  goStep(0);P.timer=setInterval(tickPlayer,200);
+}
+function stopPlayer(){if(P){clearInterval(P.timer);speechSynthesis&&speechSynthesis.cancel();P=null;}}
+function say(t){if(!P||!P.voice||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1;speechSynthesis.speak(u);}
+let actx;function beep(f=880,d=.12){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}}
+function goStep(i){
+  if(i>=P.steps.length){finish();return;}
+  P.i=i;const s=P.steps[i],e=EX[s.id];P.left=s.dur;
+  if(!P.fig||P.figId!==s.id){P.fig=makeFig(body.querySelector('svg.big'),e,{mirror:!!s.mirror});P.figId=s.id;}
+  else P.fig.setMirror(!!s.mirror);
+  body.querySelector('#pname').textContent=e.name;
+  body.querySelector('#phase').textContent=s.type==='ready'?`Get ready · ${s.idx+1} of ${P.r.items.length}`:s.type==='switch'?'Switch sides':'Hold & breathe';
+  body.querySelector('#pside').innerHTML=s.side?`<span class="side">${s.side}</span>`:(s.type==='switch'?'<span class="side">Switching to left side</span>':'');
+  body.querySelector('#pdetail').innerHTML=exDetailHTML(e);
+  const nx=P.r.items[s.idx+1];body.querySelector('#pnext').textContent=nx?`Up next: ${EX[nx[0]].name}`:'Last stretch - nearly there!';
+  if(s.type==='ready')say(`${e.name}${e.sided?'. Right side first':''}`);
+  if(s.type==='switch')say('Switch sides');
+  if(s.type==='work')beep(660,.15);
+  P.elapsed=P.steps.slice(0,i).reduce((a,b)=>a+b.dur,0);
+  renderPlayer();
+}
+function tickPlayer(){if(!P)return;const now=performance.now(),dt=(now-P.last)/1000;P.last=now;if(!P.running)return;
+  const before=Math.ceil(P.left);P.left-=dt;const after=Math.ceil(P.left);
+  if(after!==before&&after<=3&&after>0&&P.steps[P.i].type==='work')beep(990,.07);
+  if(P.left<=0)goStep(P.i+1);else renderPlayer();}
+function renderPlayer(){if(!P)return;const s=P.steps[P.i];
+  body.querySelector('#ptimer').textContent=Math.ceil(P.left);
+  const el=P.elapsed+(s.dur-P.left);
+  body.querySelector('#pbar').style.width=(100*el/P.total)+'%';
+  body.querySelector('#pmeta').textContent=`${P.r.name} · ${fmt(el)} / ${fmt(P.total)}`;}
+function finish(){clearInterval(P.timer);say('Routine complete. Lovely work!');
+  body.innerHTML=`<div style="text-align:center;padding:40px"><div style="font-size:64px">🎉</div><h2>Routine complete!</h2><p>${P.r.name} done. Drink some water and notice how your body feels.</p><button class="btn" id="again">Back to routines</button></div>`;
+  body.querySelector('#again').onclick=closeModal;P=null;}
+
+// ---- Plan tab ----
+function renderPlan(){
+  document.getElementById('tab-plan').innerHTML=`
+  <h2>🗓️ Sample week</h2>
+  <p>Adjust the days to your real Lift / pole / hoop schedule. The idea: a short targeted routine after each session, plus 2-3 longer flexibility sessions a week.</p>
+  <table><tr><th>Day</th><th>Training</th><th>Stretch</th></tr>
+  <tr><td>Mon</td><td>Lift Studio (full body)</td><td>🏋️‍♀️ Post-Lift Legs & Glutes (8 min)</td></tr>
+  <tr><td>Tue</td><td>Pole</td><td>🎪 Aerial Shoulders & Wrists (8 min)</td></tr>
+  <tr><td>Wed</td><td>Rest</td><td>🌟 Ultimate 15 (15 min)</td></tr>
+  <tr><td>Thu</td><td>Lift Studio</td><td>⚡ Express (5 min) + 😴 Bedtime Wind-Down</td></tr>
+  <tr><td>Fri</td><td>Hoop (optional)</td><td>🎪 Aerial Shoulders & Wrists or 🌙 Back-bend Flow</td></tr>
+  <tr><td>Sat</td><td>Lift Studio (optional)</td><td>🦋 Splits & Straddle Builder (10 min)</td></tr>
+  <tr><td>Sun</td><td>Rest</td><td>🌟 Ultimate 15 or 😴 Bedtime Wind-Down</td></tr></table>
+
+  <h2>🧭 How to stretch so it actually works</h2>
+  <ul>
+   <li><b>Stretch warm:</b> after training, a walk or a hot shower. Do deep static holds after sessions, not right before lifting heavy.</li>
+   <li><b>Before class:</b> use moving stretches (Cat-Cow, Downward Dog pedal, Thread the Needle, wrist prep) instead of long holds.</li>
+   <li><b>Hold time:</b> 30-60 seconds per stretch is the sweet spot. That lines up with ACSM guidance of about 60 seconds total per muscle group.</li>
+   <li><b>Frequency beats intensity:</b> ACSM recommends at least 2-3 days a week, with daily stretching giving the best results. 10 minutes most days beats 1 hour once a week.</li>
+   <li><b>Intensity:</b> aim for mild tension, around 5-6 out of 10. Never sharp or nerve-like pain. Breathe slowly and let the muscle relax.</li>
+   <li><b>Pole needs active flexibility too:</b> once a week, add active work like pike lifts and leg lifts in a lunge, so you can use your range in the air and not just on the floor.</li>
+   <li><b>Recovery is more than stretching:</b> sleep, protein and easy walks do more for soreness than stretching alone. Stretching mainly builds range and helps you down-regulate.</li>
+  </ul>
+  <h2>📖 Where these stretches come from</h2>
+  <p>Every stretch here is a standard one used in physiotherapy, yoga and strength and conditioning (for example the NHS stretch guides, ACSM flexibility guidance and common pole/aerial flexibility syllabi). Nothing gimmicky. Swap Pigeon for Figure-4 if your knees complain. Speak to a physio if anything causes pain or pins and needles.</p>
+  <p class="meta">This is general fitness guidance, not medical advice.</p>`;
+}
+renderRoutines();renderExercises();renderPlan();
+if(location.hash)showTab(location.hash.slice(1));
+</script>
+</body>
+</html>
